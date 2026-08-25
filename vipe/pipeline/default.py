@@ -129,9 +129,14 @@ class DefaultAnnotationPipeline(Pipeline):
             artifact_path.meta_info_path.parent.mkdir(exist_ok=True, parents=True)
             if self.out_cfg.save_artifacts:
                 logger.info(f"Saving artifacts to {artifact_path}")
-                io.save_artifacts(artifact_path, output_stream)
-                with artifact_path.meta_info_path.open("wb") as f:
-                    pickle.dump({"ba_residual": slam_output.ba_residual}, f)
+                if self.out_cfg.get("camera_artifacts_only", False):
+                    io.save_pose_artifacts(artifact_path, output_stream)
+                    io.save_intrinsics_artifacts(artifact_path, output_stream)
+                else:
+                    io.save_artifacts(artifact_path, output_stream)
+                if self.out_cfg.get("save_metadata", True):
+                    with artifact_path.meta_info_path.open("wb") as f:
+                        pickle.dump({"ba_residual": slam_output.ba_residual}, f)
 
             if self.out_cfg.save_viz:
                 save_projection_video(

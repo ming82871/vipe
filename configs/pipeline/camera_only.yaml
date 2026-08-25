@@ -1,0 +1,23 @@
+defaults:
+  - default
+
+# Dyn-HaMR only consumes VIPE's camera poses and intrinsics. This lightweight
+# profile is useful for installation checks and avoids downloading/running the
+# segmentation and dense-depth models.
+init:
+  instance: null
+
+slam:
+  keyframe_depth: null
+  # Slightly lighter settings than the quality-oriented defaults (25 / 24).
+  frontend_window: 20
+  backend_iters: 20
+
+post:
+  depth_align_model: null
+
+output:
+  # Dyn-HaMR consumes only these two artifacts. Avoid encoding a duplicate RGB
+  # video and probing optional depth/instance streams.
+  camera_artifacts_only: true
+  save_metadata: false

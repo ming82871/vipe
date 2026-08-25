@@ -16,7 +16,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.utils.checkpoint as checkpoint
-from timm.layers import DropPath, to_2tuple, trunc_normal_
+try:
+    from timm.layers import DropPath, to_2tuple, trunc_normal_
+except ImportError:
+    # Keep VIPE compatible with the timm 0.4.9 version required by HaMeR.
+    from timm.models.layers import DropPath, to_2tuple, trunc_normal_
 
 from ....util.misc import NestedTensor
 

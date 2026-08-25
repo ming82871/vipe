@@ -154,9 +154,10 @@ def save_pose_artifacts(out_path: ArtifactPath, cached_final_stream: VideoStream
         pose_list = cached_final_stream.get_stream_attribute(FrameAttribute.POSE)
         path = out_path.pose_path
 
+    raw_frame_inds = [frame.raw_frame_idx for frame in cached_final_stream]
     pose_list = [
-        (frame_idx, pose_data.matrix().cpu().numpy())
-        for frame_idx, pose_data in enumerate(pose_list)
+        (raw_frame_idx, pose_data.matrix().cpu().numpy())
+        for raw_frame_idx, pose_data in zip(raw_frame_inds, pose_list)
         if pose_data is not None
     ]
     if len(pose_list) > 0:
@@ -195,9 +196,10 @@ def save_intrinsics_artifacts(out_path: ArtifactPath, cached_final_stream: Video
         intr_path = out_path.intrinsics_path
         camera_type_path = out_path.camera_type_path
 
+    raw_frame_inds = [frame.raw_frame_idx for frame in cached_final_stream]
     intrinsics_list = [
-        (frame_idx, intr_data.cpu().numpy())
-        for frame_idx, intr_data in enumerate(intrinsics_list)
+        (raw_frame_idx, intr_data.cpu().numpy())
+        for raw_frame_idx, intr_data in zip(raw_frame_inds, intrinsics_list)
         if intr_data is not None
     ]
     if len(intrinsics_list) > 0:
@@ -207,8 +209,8 @@ def save_intrinsics_artifacts(out_path: ArtifactPath, cached_final_stream: Video
         np.savez(intr_path, data=intrinsics_data, inds=intrinsics_inds)
 
     camera_type_list = [
-        (frame_idx, camera_type_data)
-        for frame_idx, camera_type_data in enumerate(camera_type_list)
+        (raw_frame_idx, camera_type_data)
+        for raw_frame_idx, camera_type_data in zip(raw_frame_inds, camera_type_list)
         if camera_type_data is not None
     ]
     if len(camera_type_list) > 0:

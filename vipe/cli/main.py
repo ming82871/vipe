@@ -36,7 +36,14 @@ from vipe.utils.viser import run_viser
 )
 @click.option("--pipeline", "-p", default="default", help="Pipeline configuration to use (default: 'default')")
 @click.option("--visualize", "-v", is_flag=True, help="Enable visualization of intermediate results")
-def infer(video: Path, output: Path, pipeline: str, visualize: bool):
+@click.option(
+    "--frame-stride",
+    type=click.IntRange(min=1),
+    default=1,
+    show_default=True,
+    help="Run inference on every Nth source frame.",
+)
+def infer(video: Path, output: Path, pipeline: str, visualize: bool, frame_stride: int):
     """Run inference on a video file."""
 
     logger = configure_logging()
@@ -55,7 +62,11 @@ def infer(video: Path, output: Path, pipeline: str, visualize: bool):
     vipe_pipeline = make_pipeline(args.pipeline)
 
     # Some input videos can be malformed, so we need to cache the videos to obtain correct number of frames.
-    video_stream = ProcessedVideoStream(RawMp4Stream(video), []).cache(desc="Reading video stream")
+    seek_range = range(0, -1, frame_stride)
+    video_stream = ProcessedVideoStream(
+        RawMp4Stream(video, seek_range=seek_range),
+        [],
+    ).cache(desc="Reading video stream")
 
     vipe_pipeline.run(video_stream)
     logger.info("Finished")
